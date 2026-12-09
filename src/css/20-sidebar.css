@@ -46,16 +46,19 @@
 /* Working session: soft shimmer sweep across the title + breathing model mark.
    At its dimmest the title is the third text step (4.5:1 and up); the sweep
    lifts it to the first. With motion off the sweep stands still and the ring
-   in place of the time (below) still says the row is working. */
-[data-slot="sidebar"] :is(.row-hover[data-working="true"], .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
+   in place of the time (below) still says the row is working.
+   Hermes also marks a row data-working while it waits on you (hasLiveTurn():
+   the turn has not ended), so every working rule leaves those rows out: a row
+   that needs you is the loud one below, not a busy one. */
+[data-slot="sidebar"] :is(.row-hover[data-working="true"]:not(:has([aria-label="Needs your input"])), .mf-srow[data-working="true"]) :is(.hover-marquee-inner, .mf-stitle) {
   background: linear-gradient(90deg, var(--mg-text-3) 0%, var(--mg-text) 45%, var(--mg-text-3) 90%);
   background-size: 220% 100%;
   -webkit-background-clip: text; background-clip: text; color: transparent !important;
   animation: mf-shimmer 1.8s linear infinite;
 }
 /* Working session: spinner ring replaces the timestamp (folder rows get one at the right edge) */
-[data-slot="sidebar"] .row-hover[data-working="true"] time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
-[data-slot="sidebar"] .row-hover[data-working="true"] time::after,
+[data-slot="sidebar"] .row-hover[data-working="true"]:not(:has([aria-label="Needs your input"])) time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
+[data-slot="sidebar"] .row-hover[data-working="true"]:not(:has([aria-label="Needs your input"])) time::after,
 [data-slot="sidebar"] .mf-srow[data-working="true"]::after {
   content: ""; display: inline-block; width: 9px; height: 9px; flex-shrink: 0;
   border-radius: 50%; border: 1.5px solid var(--mg-hairline-bold); border-top-color: var(--mg-primary);
@@ -68,11 +71,19 @@
   content: ""; display: inline-block; width: 7px; height: 7px; border-radius: 50%; background: var(--mg-primary);
   animation: mf-pop .4s var(--mg-ease-spring) both;
 }
-/* Needs your input: hollow white ring that breathes */
+/* Needs your input: the one loud row in the list. Nothing else in the sidebar
+   asks for the reader; this does, so it is the only row that stands out at
+   rest: a raised fill, the title at full strength and a "Needs you" tag in
+   the time's place, in the palette's amber (00-tokens.css), the one hue the
+   list carries. The word and the fill say it without the hue. It is still,
+   on purpose: motion in the list means working, and a row waiting on you is
+   not working. The selected row keeps its own fill. */
+[data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"]):not([class~="bg-(--ui-row-active-background)"]) { background-color: var(--mg-raised) !important; }
 [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"]) time { font-size: 0 !important; display: inline-flex; vertical-align: middle; }
 [data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"]) time::after {
-  content: ""; display: inline-block; width: 8px; height: 8px; border-radius: 50%; border: 1.5px solid var(--mg-primary);
-  animation: monograph-pulse 1.4s ease-in-out infinite;
+  content: "Needs you"; display: inline-flex; align-items: center; height: 16px; padding: 0 6px;
+  border: 1px solid var(--mg-amber-edge); border-radius: var(--mg-r-tag); background: var(--mg-amber-fill);
+  font-size: 0.6875rem; font-weight: 600; line-height: 1; color: var(--mg-amber); white-space: nowrap;
 }
 /* Title strength, three steps, by text colour (never opacity, which would
    take the row under its contrast minimum on the selected fill):
@@ -83,6 +94,7 @@
 [data-slot="sidebar"] .row-hover .hover-marquee-inner { color: var(--mg-text-3); transition: color var(--mg-dur-1) var(--mg-ease-out); }
 [data-slot="sidebar"] .row-hover:hover .hover-marquee-inner { color: var(--mg-text-2); }
 [data-slot="sidebar"] .row-hover:has([aria-label="Finished — unread"]) .hover-marquee-inner { color: var(--mg-text); font-weight: 500; }
+[data-slot="sidebar"] .row-hover:has([aria-label="Needs your input"]) .hover-marquee-inner { color: var(--mg-text); font-weight: 500; }
 [data-slot="sidebar"] .row-hover[class~="bg-(--ui-row-active-background)"] .hover-marquee-inner { color: var(--mg-text); font-weight: 500; }
 /* New session: plain "+" instead of the robot, no shortcut */
 [data-slot="sidebar"] li:where([data-slot="sidebar"] *):has([data-tour="sidebar-nav-new-session"]) :is(.codicon, svg) { display: none !important; }

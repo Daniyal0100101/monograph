@@ -3,7 +3,13 @@
 // (fill, text, border, gradient), every shadow, blur, and a sample of radii.
 // Logos/identity marks are allowed colour: [data-mg-service], [data-mg-logo],
 // img/svg inside model or service marks, agent orbs are reported separately.
+// Colour in Monograph's soft palette (00-tokens.css: --mg-green, --mg-red,
+// --mg-amber, --mg-blue, --mg-violet and their tints, matched by RGB) is meaning,
+// not a leak: it is listed under `palette`, so `colour` stays the count of stray hues.
 (() => {
+  const hex = v => { const m = (v || '').trim().match(/^#([0-9a-f]{6})$/i); return m ? [0, 2, 4].map(i => parseInt(m[1].slice(i, i + 2), 16) / 255) : null }
+  const rootStyle = getComputedStyle(document.documentElement)
+  const palette = ['--mg-green', '--mg-red', '--mg-amber', '--mg-blue', '--mg-violet'].map(n => hex(rootStyle.getPropertyValue(n))).filter(Boolean)
   const parse = c => {
     if (!c) return null
     let m = c.match(/rgba?\(([\d.]+),\s*([\d.]+),\s*([\d.]+)(?:,\s*([\d.]+))?\)/)
@@ -23,7 +29,8 @@
     return `${e.tagName.toLowerCase()}${e.dataset.slot ? `[slot=${e.dataset.slot}]` : ''}${cls ? '.' + cls : ''} in ${slot || '-'}`.slice(0, 140)
   }
   const allowed = e => !!e.closest('[data-mg-service],[data-mg-logo],[data-mg-model],[data-model-icon],.mg-logo,[data-bloub]')
-  const issues = { colour: [], gradient: [], shadow: [], blur: [], orb: [] }
+  const inPalette = c => { const p = parse(c); return !!p && palette.some(q => Math.abs(q[0] - p[0]) < 0.013 && Math.abs(q[1] - p[1]) < 0.013 && Math.abs(q[2] - p[2]) < 0.013) }
+  const issues = { colour: [], palette: [], gradient: [], shadow: [], blur: [], orb: [] }
   const seen = new Set()
   for (const e of document.querySelectorAll('body *')) {
     const r = e.getBoundingClientRect()
@@ -38,7 +45,7 @@
       if (kind === 'text' && !e.childNodes.length) continue
       if ((kind === 'fill' || kind === 'stroke') && !(e instanceof SVGElement)) continue
       const v = sat(c)
-      if (v > 0.12) { const k = `${kind}|${c}|${desc(e)}`; if (!seen.has(k)) { seen.add(k); issues.colour.push({ kind, c, v: +v.toFixed(2), at: desc(e), x: Math.round(r.x), y: Math.round(r.y) }) } }
+      if (v > 0.12) { const k = `${kind}|${c}|${desc(e)}`; if (!seen.has(k)) { seen.add(k); issues[inPalette(c) ? 'palette' : 'colour'].push({ kind, c, v: +v.toFixed(2), at: desc(e), x: Math.round(r.x), y: Math.round(r.y) }) } }
     }
     if (s.backgroundImage && s.backgroundImage !== 'none') {
       const g = s.backgroundImage

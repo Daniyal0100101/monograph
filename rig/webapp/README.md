@@ -37,7 +37,29 @@ python3 -I rig/webapp/field.py $SB/shots/<label>.png # the window's field colour
 
 The audit (`audit.js`) lists every visible element painting a saturated colour, a gradient or
 image, a shadow or a blur. Agent orbs are counted apart. They are agents' faces and keep their
-colour, as do model and service logos.
+colour, as do model and service logos. Colour in Monograph's soft palette (`00-tokens.css`) is
+listed under `palette`, so `colour` stays the count of stray hues. The audit reads computed
+colours, not filters: a hue grayed by a `filter` still counts as painted (`states.mjs` checks
+the filter where it matters).
+
+## Live states
+
+```sh
+node rig/webapp/states.mjs <label> [portal,classic]   # PASS/FAIL per check; exit 1 on any FAIL
+```
+
+Seeds three chats through the mock and judges them in the real app, in both shells: a file
+edit's diff carries the palette's green and red (no grayscale filter above it), a row that
+needs you is still, tagged and raised while a working one is quieter, the running tool row of a
+live turn reads brighter than a finished one, and the audit finds no stray colour. Shots go to
+`$SB/shots/states-<label>-<shell>-*.png`. Run it after `deploy.sh`; for a before/after, deploy
+`origin/main`'s build first (a stage copy built with `node build.mjs --release`).
+
+The mock (`mock_llm.py`) answers by keyword: "use a tool" (one read-only call), "edit a file"
+(`write_file`, then `patch`, on a scratch file in the sandbox; "(run N)" names it), "ask me" (a
+`clarify` call: the chat needs input until it times out, a few minutes), "hold the reply" (the
+stream waits `HOLD_S` seconds) and "slow tools" (one call, then `sleep SLOW_S` in the sandbox, so
+a finished and a running tool row sit in one live turn).
 
 To compare with the unchanged build, install `origin/main`'s build into the sandbox (see
 `deploy.sh`) and run the same command with another label.
