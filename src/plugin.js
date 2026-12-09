@@ -725,6 +725,8 @@ const THREAD = '[data-slot="aui_thread-content"]'
 const VIEWPORT = '[data-slot="aui_thread-viewport"]'
 const PAIR = '[data-slot="aui_turn-pair"]'
 const GROUP = '[data-slot="aui_response-group"]'
+// Hermes' own fold of a finished turn's work (Hermes 1.0, turn-work-fold.tsx).
+const NATIVE_FOLD = '[data-slot="aui_turn-work-summary"]'
 const NEEDS_READER = '[data-slot^="tool-approval"], input, textarea, [role="radio"], [role="checkbox"]'
 
 // Work done per frame on a thread that has just been mounted (a long history
@@ -2165,7 +2167,13 @@ function turnDecor() {
     }
 
     const parts = [calls && plural(calls, 'tool call'), notes && plural(notes, 'message')].filter(Boolean)
-    const steps = parts.join(', ') || (thoughts ? 'reasoning' : null)
+    // Hermes 1.0 folds a finished turn's work itself ("Worked for …",
+    // aui_turn-work-summary) and mounts the tool rows only while its fold is
+    // open. Folding them again here would need two presses to see any work,
+    // so a turn Hermes folds is dressed as one with nothing to fold: no line
+    // of ours, nothing hidden. The rest of the turn's dress stays.
+    const native = Boolean(pair.querySelector(NATIVE_FOLD))
+    const steps = native ? null : parts.join(', ') || (thoughts ? 'reasoning' : null)
     const state = !steps ? 'plain' : disclose(folds, head, REST).phase === 'open' ? 'open' : 'closed'
     const key = head.dataset.messageId ?? ''
     const fresh = Boolean(steps && wasLive && !folded.has(key) && head.dataset.mgSeg !== state)
@@ -2220,7 +2228,7 @@ function turnDecor() {
         [row, 'mgSeg', state],
         [row, 'mgPart', row === answer ? 'answer' : 'work'],
         [row, 'mgHead', row === head ? '' : null],
-        [row, 'mgWorked', row === head ? worked : null],
+        [row, 'mgWorked', row === head && !native ? worked : null],
         [row, 'mgSteps', row === head ? steps : null],
         [row, 'role', line ? 'button' : null],
         [row, 'tabindex', line ? '0' : null],

@@ -2002,6 +2002,26 @@ MODULES.push({
       SHARED.surfaces.splice(after < 0 ? SHARED.surfaces.length : after, 0, row)
     }
 
+    // The command palette is the way in on every shell. The surfaces button
+    // above is a classic titlebar tool, and the redesigned (Portal) shell
+    // draws no titlebar, so there this entry is the only door to the pane.
+    let stopPalette = null
+
+    if (sdk.PALETTE_AREA && typeof ctx.register === 'function') {
+      stopPalette = ctx.register({
+        area: sdk.PALETTE_AREA,
+        data: {
+          detail: () => (open && visible() ? 'on' : 'off'),
+          detailVariant: 'state',
+          id: 'monograph-toggle-agent-panel',
+          keywords: ['monograph', 'agent', 'panel', 'trace', 'work', 'pane'],
+          label: 'Toggle agent panel',
+          run: toggle
+        },
+        id: 'monograph-toggle-agent-panel'
+      })
+    }
+
     // ── Events ──
     const stopEvents = ctx.onEvent?.('*', event => {
       if (apply(event, Date.now())) {
@@ -2103,6 +2123,10 @@ MODULES.push({
 
       stopFocus?.()
       unmount()
+
+      if (typeof stopPalette === 'function') {
+        stopPalette()
+      }
 
       const at = SHARED.surfaces?.indexOf(row) ?? -1
 

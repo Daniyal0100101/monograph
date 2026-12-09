@@ -135,6 +135,36 @@ its clicks. Hermes keeps a 48px drag handle after the last tab, under where
 the surfaces button sits; with the plugin in, that handle drags through a
 strip that stops short of the buttons.
 
+## Redesigned interface (Portal)
+
+Hermes 1.0 ships a second shell, the redesigned interface (Settings >
+Interface > Redesigned interface, on by default; `<html data-shell="portal">`).
+Monograph supports both. `src/css/70-portal.css` holds everything Portal needs,
+scoped to it, so the classic shell never reads it.
+
+- **Colours.** Portal paints from named roles (`--portal-surface-*`,
+  `--portal-text-*`, `--portal-status-*`, badge and chip roles; Hermes'
+  `app/redesign/tokens/`). Monograph seeds those roles from its own tokens
+  instead of restyling each element, so a Portal element Hermes adds later
+  still comes out monochrome. White is the only accent; status is told by
+  weight and glyph. Agent orbs keep their colour: an orb is an agent's face,
+  as model and service logos are.
+- **One field.** Rails, sidebar, chat stage and page bodies are one surface
+  (`--mg-surface`), as on classic; cards take the raised step. No shadows and
+  no blur, popovers that rename their slot included.
+- **Home.** An empty chat shows Monograph's home, as on classic. Portal's own
+  landing greeting ("Welcome back", the check-in card) is hidden while it
+  does; the check-in stays in the notification tray. The message box is
+  centred the way Portal centres it.
+- **Kept from Portal.** The left rail (it opens every page the surfaces menu
+  listed), the side panel's "+" (Files, Browser, Terminal, Review) and the
+  status bar, with its live readouts and plugin chips.
+- **Not on Portal.** The surfaces button: Portal draws no titlebar, and the
+  rail and the panel's "+" already open everything in it. The Agent panel
+  opens from the command palette instead ("Toggle agent panel"). The approval
+  chip beside "+" is hidden: Portal's status bar carries the same control.
+  The corner rows (`12-corner.css`) are classic layout and match nothing here.
+
 ## Surfaces
 
 Monograph's own rows sit at the top of the surfaces menu, above Hermes':
@@ -148,7 +178,8 @@ Monograph's own rows sit at the top of the surfaces menu, above Hermes':
   rows, Home and End jump, Left and Right move through the chips. It arrives
   once per empty session and never replays.
 - **Agent** (letter p, `20-agent-panel.js`): a right-hand pane with the trace
-  of the focused session's turn, its todo list and sub-agents.
+  of the focused session's turn, its todo list and sub-agents. Also
+  "Toggle agent panel" in the command palette, on either shell.
 
 Other modules: `00-services.js` puts a service logo on each tool row (by tool
 name or URL; a tool with no known service gets a glyph for its kind),
@@ -167,6 +198,11 @@ name or URL; a tool with no known service gets a glyph for its kind),
   time is the gap between your message and the reply's completion. A thread
   opened from history arrives folded, without the animation. Approvals and
   forms are never folded away, and a reply still running is never touched.
+  Hermes 1.0 folds a finished turn's work itself ("Worked for …",
+  `aui_turn-work-summary`), on both shells. A turn Hermes folds keeps
+  Hermes' fold, and Monograph adds no second line over it: two folds meant
+  two presses to see any work. Turns Hermes leaves open (no tool calls) are
+  folded here as before.
 - **Running.** Whether a reply runs comes from Hermes' own turn state
   (`busyBySession`, matched to the thread through `data-session-anchor`), not
   from what is drawn: Hermes' running markers come and go between tool calls.
@@ -247,6 +283,7 @@ Marked rows are left out of the fold and of the tool-call count.
   grey for a model with no entry), with stars crossing it while the menu is
   open.
 - An approval mode chip sits beside "+" (reads and writes `approvals.mode`).
+  Classic shell only: on Portal the status bar has the same control.
 - In the composer, the model menu only picks a model: the effort chip on each
   row and the Effort / Thinking flyout are hidden there, because the effort
   pill sits beside it. Model menus elsewhere are untouched.
@@ -301,7 +338,7 @@ it lists each missing hook and the file that uses it. Exit 2: no source to
 check against (an app installed without the source). `install.sh` runs it
 every time.
 
-Monograph was last checked against Hermes commit `2bd378ed1b` (5 November
+Monograph was last checked against Hermes commit `2e0157dd93` (8 December
 2026); `selectors.lock.json` records it. On a different Hermes the doctor says
 what no longer matches.
 
@@ -349,6 +386,12 @@ it>'`. Hooks starting with `mg-` are recognised as ours without that.
 model) from a Hermes source checkout, loads a release build of the plugin,
 and drives it with real pointer and key events through Playwright. It
 reports each check with screenshots and measurements. See `rig/README.md`.
+
+On a machine without a display or the desktop app's dependencies,
+`rig/webapp/` checks the same renderer through the gateway's Webapp in
+headless Chromium, against a sandboxed Hermes: screenshots, an audit of
+colour, shadow and blur, and a tour of every Portal page. See
+`rig/webapp/README.md`. It does not cover Electron's own window chrome.
 
 ```sh
 rig/locked.sh node rig/run.mjs --simple                 # core checks, Simple mode
