@@ -21,8 +21,12 @@ edited. Read, in this order:
 ## Design rules (settled with the owner)
 
 - Flat and opaque. Hairlines, no blur, no shadows, no gradients as decoration.
-- Chrome is grayscale. Colour is allowed only for bots, model logos and
-  service logos.
+- Chrome is grayscale. Colour is allowed for bots, model logos and service
+  logos, and for meaning through the soft palette in `00-tokens.css`
+  (`--mg-green`, `--mg-red`, `--mg-amber`, `--mg-blue`, `--mg-violet` and
+  their tints): diffs, attention, failure, code. Always on top of a cue that
+  reads without the hue; never on a surface, button or selection (owner,
+  2026-12-09).
 - Use the tokens in `src/css/00-tokens.css` (`--mg-canvas`, `--mg-surface`,
   `--mg-raised`, `--mg-hairline`, `--mg-text-1…4`, `--mg-dur-*`,
   `--mg-ease-*`, radii). Do not invent colours or durations.

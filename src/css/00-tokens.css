@@ -1,7 +1,12 @@
 /* Monograph design tokens.
    Flat system: depth comes from lightness steps and hairlines, never from
    shadows or blur. Chrome is neutral grayscale; white is the only accent.
-   Colour is reserved for identity marks (bots, model logos, service logos).
+   Colour carries meaning and identity, nothing else: identity marks (bots,
+   model logos, service logos) keep their own, and a small soft palette
+   (--mg-green ... --mg-violet, below) marks what changed (diffs), what needs
+   you (attention), what failed (danger) and the roles in code. Colour is
+   always on top of a cue that reads without it (a glyph, weight, edge or
+   word), never the only one. No surface, button or selection takes a hue.
    Every section reads these; a value that is not a token is a defect. */
 :root {
   /* Surfaces: one field, two raised steps, one sunk step */
@@ -41,6 +46,26 @@
   /* Selected text: a light veil, the text keeps its own colour */
   --mg-selection: rgba(255, 255, 255, 0.22);
   --mg-primary-hover: #e2e2e2;
+
+  /* Meaning: one soft palette at one lightness, so no hue shouts over another
+     and each reads as text on every surface. WCAG ratio on --mg-canvas /
+     --mg-surface / --mg-raised-2 (the lowest of the five surfaces):
+       --mg-green   9.8 / 9.2 / 7.8   added, done well
+       --mg-red     8.1 / 7.6 / 6.5   removed, failed, danger
+       --mg-amber  10.9 / 10.3 / 8.8  needs you, warning
+       --mg-blue    9.5 / 8.9 / 7.6   code: values and strings
+       --mg-violet  9.1 / 8.6 / 7.3   code: keywords
+     A tint (--mg-*-fill) is the hue at 14% over whatever is under it; the
+     first text step on it stays above 12:1, the hue's own ink above 6:1. */
+  --mg-green: #7cc79a;
+  --mg-red: #ec8b8f;
+  --mg-amber: #e8bb6c;
+  --mg-blue: #8db8e8;
+  --mg-violet: #bba6ec;
+  --mg-green-fill: color-mix(in srgb, var(--mg-green) 14%, transparent);
+  --mg-red-fill: color-mix(in srgb, var(--mg-red) 14%, transparent);
+  --mg-amber-fill: color-mix(in srgb, var(--mg-amber) 14%, transparent);
+  --mg-amber-edge: color-mix(in srgb, var(--mg-amber) 55%, transparent);
 
   /* Radii */
   --mg-r-window: 15px;
@@ -86,8 +111,11 @@
    accent (a blue in the default theme: the Switch, focus rings, links,
    input borders, the palette's highlighted row), its red and its green;
    !important is what outranks an inline custom property. Chrome is grayscale,
-   so each becomes a step of the scale above. Colour stays only in bot faces
-   and model and service logos, which carry their own (rig: a11y y7). */
+   so the accent becomes a step of the scale above. Hermes' status hues are
+   meaning, so they take the soft palette: red and green, amber for warnings,
+   violet for the memory tool's title. Its blue and cyan mark nothing and stay
+   gray. Bot faces and model and service logos carry their own (rig: a11y y7
+   names what may carry colour). */
 :root {
   --theme-primary: var(--mg-text) !important;
   --theme-warm: var(--mg-text-2) !important;
@@ -104,9 +132,13 @@
   --dt-accent-foreground: var(--mg-text) !important;
   --dt-ring: var(--mg-text-3) !important;
   --dt-composer-ring: var(--mg-text-4) !important;
-  --dt-destructive: var(--mg-text) !important;
+  /* Failure ink (a failed tool's title and glyph, error text). A destructive
+     button stays a bordered control in the text colour (35-controls.css): it
+     names its colours itself, so this reaches text and marks only. */
+  --dt-destructive: var(--mg-red) !important;
   --dt-destructive-foreground: var(--mg-on-primary) !important;
   --ui-success: var(--mg-text-2) !important;
+  --ui-status-warning: var(--mg-amber) !important;
   --ui-selection-background: var(--mg-selection) !important;
   --dt-border: var(--mg-hairline-strong) !important;
   /* Raised and input fields: Hermes' light-mode values (#fcfcfc) leak in when
@@ -117,27 +149,29 @@
      HUD_SURFACE); light mode's is near white. Monograph's bubbles set their
      own (--dt-user-bubble, 30-chat.css), so this only reaches the palette. */
   --ui-chat-bubble-background: var(--mg-raised) !important;
-  /* Diff rows (35-controls.css adds the +/− marks): added lines a lighter
-     fill and a light solid edge, removed lines a darker fill and a dim dashed
-     edge, text on the first step for both. */
-  --ui-diff-add-background: var(--mg-press) !important;
-  --ui-diff-add-border: var(--mg-text-2) !important;
+  /* Diff rows (35-controls.css adds the +/− marks): added lines a green tint
+     and a solid green edge, removed lines a red tint and a dashed red edge, so
+     the mark and the edge's style still tell them apart without the hue. The
+     code itself stays on the first text step for both: only the row carries
+     the hue, never the text. */
+  --ui-diff-add-background: var(--mg-green-fill) !important;
+  --ui-diff-add-border: var(--mg-green) !important;
   --ui-diff-add-foreground: var(--mg-text) !important;
-  --ui-diff-remove-background: var(--mg-canvas) !important;
-  --ui-diff-remove-border: var(--mg-text-4) !important;
+  --ui-diff-remove-background: var(--mg-red-fill) !important;
+  --ui-diff-remove-border: var(--mg-red) !important;
   --ui-diff-remove-foreground: var(--mg-text) !important;
   /* Transcript scaffolding (tool labels, the approval's activity line) is a
      mix of Hermes' theme foreground, which is dark without the skin. */
   --conversation-scaffold-text: var(--mg-text-3) !important;
   --conversation-scaffold-meta: var(--mg-text-3) !important;
   /* Hermes' named hues (status text, the memory tool's gold-to-purple title) */
-  --ui-red: var(--mg-text) !important;
-  --ui-orange: var(--mg-text-2) !important;
-  --ui-yellow: var(--mg-text-2) !important;
-  --ui-green: var(--mg-text-2) !important;
+  --ui-red: var(--mg-red) !important;
+  --ui-orange: var(--mg-amber) !important;
+  --ui-yellow: var(--mg-amber) !important;
+  --ui-green: var(--mg-green) !important;
   --ui-cyan: var(--mg-text-3) !important;
   --ui-blue: var(--mg-text) !important;
-  --ui-purple: var(--mg-text-2) !important;
+  --ui-purple: var(--mg-violet) !important;
   /* Tailwind's hue scales, as Hermes' utilities use them (status dots,
      badges, notices): same lightness, no chroma, so every contrast Hermes
      designed holds. Generated from the built app's stylesheet. Tailwind's
@@ -155,6 +189,11 @@
   --color-sky-300: oklch(82.8% 0 0); --color-sky-500: oklch(68.5% 0 0); --color-sky-600: oklch(58.8% 0 0); --color-sky-700: oklch(50% 0 0);
   --color-teal-200: oklch(91% 0 0); --color-teal-600: oklch(60% 0 0);
   --color-violet-400: oklch(70.2% 0 0); --color-violet-500: oklch(60.6% 0 0); --color-violet-600: oklch(54.1% 0 0);
+  /* Except the two a file edit's count is drawn in (+12 −3 on a tool row,
+     tool/fallback.tsx: emerald-400 and rose-400 in the dark theme): what
+     changed reads in the diff's own green and red. */
+  --color-emerald-400: var(--mg-green);
+  --color-rose-400: var(--mg-red);
 }
 
 @media (prefers-reduced-motion: reduce) {

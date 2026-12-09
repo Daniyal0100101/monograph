@@ -64,10 +64,12 @@ html [data-slot="sidebar"] :is(button, a[href], input, [tabindex]):focus-visible
    every surface); the sweep still brightens it. */
 .shimmer:not(.shimmer-bg) { --_fg: var(--mg-text-3) !important; }
 
-/* Meaning without colour: each state below used to be told by a hue (red,
-   green, amber) that is now a gray. Each is told by shape, weight or a glyph.
-   A destructive action: a bordered button in the text colour (the primary is
-   a white fill, the secondary a hairline box), heavier type. */
+/* Meaning without colour first: each state below is told by shape, weight or
+   a glyph, so it still reads where the hue is lost (colour blindness, a gray
+   screenshot). Where the state is meaning, the soft palette comes on top
+   (00-tokens.css: a failed tool's red). A destructive action is chrome, not
+   a state: a bordered button in the text colour (the primary is a white fill,
+   the secondary a hairline box), heavier type. */
 button[data-variant="destructive"] {
   background-color: transparent !important;
   color: var(--mg-text) !important;
@@ -84,41 +86,45 @@ button[data-variant="destructive"]:not(:disabled):hover { background-color: var(
 [data-slot="tool-block"] .text-destructive { font-weight: 600; }
 /* A turn's duration leads with an emoji stopwatch, drawn in colour. */
 [data-slot="aui_turn-duration"] { filter: grayscale(1); }
-/* Code blocks and diffs: syntax in steps of gray. shiki writes each token's
+/* Code blocks and diffs: syntax in the soft palette. shiki writes each token's
    colour inline: code blocks as `light-dark(<light>, <dark>)` with the hex of
    github-light-default and github-dark-dimmed, diff rows (diff-lines.tsx) as a
    React style, so `rgb(…)` of the theme in use. Each colour is one role in
-   both themes, so a role is matched by its colours, no script per token:
-   comments are the dimmest text step and italic, strings and numbers the
-   second, keywords (weight 500) and the names of things the first. Plain text
-   and punctuation share the theme's foreground (github gives punctuation no
-   colour of its own), so they stay on the first step. Anything else with a
-   colour (a theme's rare scopes) falls back to the first step: no chroma. */
+   both themes, so a role is matched by its colours, no script per token, and
+   each role takes one hue of 00-tokens.css's palette at one lightness (none
+   shouts over another, all above 7:1 on the code well): keywords violet
+   (weight 500, so they still stand out without the hue), strings green,
+   constants and numbers amber, the names of things blue, comments the
+   dimmest text step and italic. Plain text and punctuation share the theme's
+   foreground (github gives punctuation no colour of its own), so they stay
+   on the first step. Anything else with a colour (a theme's rare scopes)
+   falls back to the first step. */
 .shiki span, [data-slot="file-diff-panel"] span[style*="color"] { color: var(--mg-text) !important; }
 /* comments */
 :is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#768390" i], [style*="#6e7781" i], [style*="#57606a" i], [style*="rgb(118, 131, 144)"], [style*="rgb(110, 119, 129)"], [style*="rgb(87, 96, 106)"]) { color: var(--mg-text-3) !important; font-style: italic; }
 /* keywords and storage */
-:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#f47067" i], [style*="#cf222e" i], [style*="rgb(244, 112, 103)"], [style*="rgb(207, 34, 46)"]) { color: var(--mg-text) !important; font-weight: 500; }
+:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#f47067" i], [style*="#cf222e" i], [style*="rgb(244, 112, 103)"], [style*="rgb(207, 34, 46)"]) { color: var(--mg-violet) !important; font-weight: 500; }
 /* constants, numbers, support, properties */
-:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#6cb6ff" i], [style*="#0550ae" i], [style*="rgb(108, 182, 255)"], [style*="rgb(5, 80, 174)"]) { color: var(--mg-text-2) !important; }
+:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#6cb6ff" i], [style*="#0550ae" i], [style*="rgb(108, 182, 255)"], [style*="rgb(5, 80, 174)"]) { color: var(--mg-amber) !important; }
 /* strings and regular expressions */
-:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#96d0ff" i], [style*="#0a3069" i], [style*="rgb(150, 208, 255)"], [style*="rgb(10, 48, 105)"]) { color: var(--mg-text-2) !important; }
+:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#96d0ff" i], [style*="#0a3069" i], [style*="rgb(150, 208, 255)"], [style*="rgb(10, 48, 105)"]) { color: var(--mg-green) !important; }
 /* names defined: variables, functions, tags, keys */
-:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#f69d50" i], [style*="#953800" i], [style*="#dcbdfb" i], [style*="#8250df" i], [style*="#8ddb8c" i], [style*="#116329" i], [style*="rgb(246, 157, 80)"], [style*="rgb(149, 56, 0)"], [style*="rgb(220, 189, 251)"], [style*="rgb(130, 80, 223)"], [style*="rgb(141, 219, 140)"], [style*="rgb(17, 99, 41)"]) { color: var(--mg-text) !important; }
+:is(.shiki, [data-slot="file-diff-panel"]) span:is([style*="#f69d50" i], [style*="#953800" i], [style*="#dcbdfb" i], [style*="#8250df" i], [style*="#8ddb8c" i], [style*="#116329" i], [style*="rgb(246, 157, 80)"], [style*="rgb(149, 56, 0)"], [style*="rgb(220, 189, 251)"], [style*="rgb(130, 80, 223)"], [style*="rgb(141, 219, 140)"], [style*="rgb(17, 99, 41)"]) { color: var(--mg-blue) !important; }
 /* Hermes dims the dark palette with a filter, which would lower every step
    above under its measured contrast. */
 .shiki { filter: none !important; }
 
-/* Diff rows: added and removed lines read apart without colour. Each row gets
-   a gutter mark (+, a true minus, or a space for context), and the two kinds
-   take different fills (00-tokens.css: --ui-diff-*) and edges: added a solid
-   light edge on a lighter fill, removed a dashed edge on a darker one. Text
-   is never struck through. Rows are the whitespace-pre spans diff-lines.tsx
-   draws (token spans inside them carry no class). */
+/* Diff rows: added and removed lines read apart even without colour. Each row
+   gets a gutter mark (+, a true minus, or a space for context), and the two
+   kinds take different edges: added solid, removed dashed. On top of that the
+   rows carry the diff's green and red (00-tokens.css: --ui-diff-*): a tint,
+   the edge and the mark, never the code's own text. Text is never struck
+   through. Rows are the whitespace-pre spans diff-lines.tsx draws (token
+   spans inside them carry no class). */
 [data-slot="file-diff-panel"] span[class~="whitespace-pre"]::before {
   content: "\00a0"; display: inline-block; width: 1.6ch; margin-left: -0.4ch;
   color: var(--mg-text-2); font-weight: 600; user-select: none;
 }
-[data-slot="file-diff-panel"] span[class~="whitespace-pre"][class*="ui-diff-add-background"]::before { content: "+"; color: var(--mg-text); }
-[data-slot="file-diff-panel"] span[class~="whitespace-pre"][class*="ui-diff-remove-background"]::before { content: "\2212"; }
+[data-slot="file-diff-panel"] span[class~="whitespace-pre"][class*="ui-diff-add-background"]::before { content: "+"; color: var(--mg-green); }
+[data-slot="file-diff-panel"] span[class~="whitespace-pre"][class*="ui-diff-remove-background"]::before { content: "\2212"; color: var(--mg-red); }
 [data-slot="file-diff-panel"] span[class~="whitespace-pre"][class*="ui-diff-remove-border"] { border-left-style: dashed !important; }

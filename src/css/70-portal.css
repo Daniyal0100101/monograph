@@ -28,32 +28,34 @@
   --portal-surface-tint: transparent !important;
   --portal-hud-ink-user: var(--mg-text-2) !important;
 
-  /* Status: told by shape, weight or a glyph, never hue (35-controls.css says the same for
-     classic). Each ink is a step of the text scale, so Portal's contrast floors still hold. */
+  /* Status: told by shape, weight or a glyph first (35-controls.css says the same for classic),
+     then, where it asks something of you or went wrong, in the soft palette (00-tokens.css):
+     attention and warnings amber, errors red, each a tint with its own ink. Online, pending and
+     "ok" mark nothing to act on and stay on the text scale, so the list is not a field of green. */
   --portal-status-online: var(--mg-text-2) !important;
   --portal-status-pending: var(--mg-text-2) !important;
-  --portal-status-attention: var(--mg-text) !important;
-  --portal-status-error-ink: var(--mg-text) !important;
-  --portal-spectrum-red: var(--mg-text) !important;
-  --portal-spectrum-yellow: var(--mg-text-2) !important;
+  --portal-status-attention: var(--mg-amber) !important;
+  --portal-status-error-ink: var(--mg-red) !important;
+  --portal-spectrum-red: var(--mg-red) !important;
+  --portal-spectrum-yellow: var(--mg-amber) !important;
   --portal-badge-ok-fill: var(--mg-raised-2) !important;
   --portal-badge-ok-ink: var(--mg-text) !important;
-  --portal-badge-warn-fill: var(--mg-raised-2) !important;
-  --portal-badge-warn-ink: var(--mg-text) !important;
+  --portal-badge-warn-fill: var(--mg-amber-fill) !important;
+  --portal-badge-warn-ink: var(--mg-amber) !important;
   --portal-badge-neutral-fill: var(--mg-raised) !important;
   --portal-badge-neutral-ink: var(--mg-text-2) !important;
-  --portal-badge-error-fill: var(--mg-primary) !important;
-  --portal-badge-error-ink: var(--mg-on-primary) !important;
+  --portal-badge-error-fill: var(--mg-red-fill) !important;
+  --portal-badge-error-ink: var(--mg-red) !important;
   --portal-badge-online-fill: var(--mg-active) !important;
   --portal-badge-pending-fill: var(--mg-active) !important;
   --msg-chip-good-fill: var(--mg-raised-2) !important;
   --msg-chip-good-ink: var(--mg-text) !important;
-  --msg-chip-warn-fill: var(--mg-raised-2) !important;
-  --msg-chip-warn-ink: var(--mg-text) !important;
-  --msg-chip-attention-fill: var(--mg-raised-2) !important;
-  --msg-chip-attention-ink: var(--mg-text) !important;
-  --msg-chip-danger-fill: var(--mg-primary) !important;
-  --msg-chip-danger-ink: var(--mg-on-primary) !important;
+  --msg-chip-warn-fill: var(--mg-amber-fill) !important;
+  --msg-chip-warn-ink: var(--mg-amber) !important;
+  --msg-chip-attention-fill: var(--mg-amber-fill) !important;
+  --msg-chip-attention-ink: var(--mg-amber) !important;
+  --msg-chip-danger-fill: var(--mg-red-fill) !important;
+  --msg-chip-danger-ink: var(--mg-red) !important;
   --msg-chip-neutral-fill: var(--mg-raised) !important;
   --msg-chip-neutral-ink: var(--mg-text-2) !important;
   --msg-chip-brand-fill: var(--mg-primary) !important;
@@ -153,6 +155,36 @@
    its System popover carries it when the bar is closed, so here the chip would be a second copy. */
 :root[data-shell='portal'] button.mg-chip {
   display: none !important;
+}
+
+/* The sidebar's attention ramp, as classic draws it (20-sidebar.css): a row that needs you is the one
+   loud row; a working one is quiet and moves; the rest rest. Portal says both in its meta label
+   ("Working", "Needs input" / "Needs you"), and with its brand ink seeded to the first text step
+   (above) the two labels came out alike. Here the working label steps back to the second step and
+   the waiting one becomes an amber tag (the status-attention ink above) on a raised row. The word,
+   the weight and the fill say it without the hue. The fill reuses Portal's hover layer (::before,
+   portal-sidebar.css), so the row's box and label never move; the selected row keeps its own fill. */
+:root[data-shell='portal'] .portal-type-seg[data-tone='brand'] {
+  color: var(--mg-text-2);
+}
+:root[data-shell='portal'] .portal-type-seg[data-tone='attention'] {
+  font-weight: 600;
+}
+:root[data-shell='portal'] .portal-session-row .portal-type-seg[data-tone='attention'] {
+  height: 16px;
+  padding: 0 6px;
+  border: 1px solid var(--mg-amber-edge);
+  border-radius: var(--mg-r-tag);
+  background: var(--mg-amber-fill);
+  font-size: 0.6875rem;
+  line-height: 1;
+}
+:root[data-shell='portal'] .portal-session-row:has(> .portal-row-mark[data-state='needs-input']):not([aria-current='page'])::before {
+  opacity: 1;
+  background: var(--mg-raised);
+}
+:root[data-shell='portal'] .portal-session-item:hover > .portal-session-row:has(> .portal-row-mark[data-state='needs-input']):not([aria-current='page'])::before {
+  background: var(--mg-raised-2);
 }
 
 /* A tooltip keeps its own look; only the blur goes. */

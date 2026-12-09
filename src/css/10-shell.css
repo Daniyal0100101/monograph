@@ -45,12 +45,19 @@
 [data-slot="butterbar"]:has(a[href*="nousresearch.com/terms"]) { display: none !important; }
 /* Strict black & white: neutralise any leftover accent */
 :root { --ui-accent: #f2f2f2 !important; }
-/* Except where a service logo is drawn (data-mg-service, src/modules/00-
+/* A safety net over Hermes' transcript scaffolding (tool rows, notes): drawn
+   through a grayscale filter, so a hue Hermes adds there later cannot leak.
+   Except where a service logo is drawn (data-mg-service, src/modules/00-
    services.js): logos keep their colour. A row that is a service row, or
    that holds one, is not filtered whole; 34-services.css greys what lies
-   beside the logo in a tool row. The :has() is asked of these rows only. */
+   beside the logo in a tool row. And except where a row carries the soft
+   palette's meaning (00-tokens.css): a diff (its tints, edges, marks and
+   syntax), code (syntax roles), a failed or recovered call (red, amber), a
+   file edit's +12 −3. A filter on the row would gray all of that; those
+   colours are tokens of ours, so lifting the net there lets nothing of
+   Hermes' own through. The :has() is asked of these rows only. */
 [data-role="system"]:not([data-mg-service]):not(:has([data-mg-service])),
-[data-conversation-scaffold]:not([data-mg-service]):not(:has([data-mg-service])) { filter: grayscale(1) !important; }
+[data-conversation-scaffold]:not([data-mg-service]):not(:has([data-mg-service], [data-slot="file-diff-panel"], [data-slot="diff-lines"], .shiki, .text-destructive, .text-ds-warning, [class~="dark:text-emerald-400"], [class~="dark:text-rose-400"])) { filter: grayscale(1) !important; }
 /* Selection = a quiet fill and brighter text, not boxes. */
 /* Corner radius scale. Hermes sets --radius-scalar on :root only and every
    rounded utility reads it by inheritance, so :root is enough; setting it on

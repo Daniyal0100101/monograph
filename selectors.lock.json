@@ -7,7 +7,7 @@
     "css": 22,
     "js": 8
   },
-  "hooks": 272,
+  "hooks": 284,
   "missing": [
     {
       "hook": "[data-bloub]",

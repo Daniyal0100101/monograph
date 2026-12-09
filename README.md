@@ -17,7 +17,11 @@ Nothing in Hermes itself is edited. Remove the two files and Hermes looks as
 it did.
 
 Design rules: opaque surfaces separated by hairlines, no blur, no shadows,
-grayscale chrome. Colour appears only in model and service logos.
+grayscale chrome. Colour carries meaning and identity only: model and service
+logos keep theirs, and one soft palette (green, red, amber, blue, violet at
+one lightness) marks diffs, what needs you, what failed and the roles in
+code, always on top of a glyph, weight or word that says it without the hue.
+Surfaces, buttons and selection never take a hue.
 
 ## Install
 
@@ -146,9 +150,11 @@ scoped to it, so the classic shell never reads it.
   `--portal-text-*`, `--portal-status-*`, badge and chip roles; Hermes'
   `app/redesign/tokens/`). Monograph seeds those roles from its own tokens
   instead of restyling each element, so a Portal element Hermes adds later
-  still comes out monochrome. White is the only accent; status is told by
-  weight and glyph. Agent orbs keep their colour: an orb is an agent's face,
-  as model and service logos are.
+  still comes out in Monograph's colours. White is the only accent; status is
+  told by weight and glyph, and where it asks something of you or went wrong
+  the palette's amber or red comes on top (online and pending stay gray).
+  Agent orbs keep their colour: an orb is an agent's face, as model and
+  service logos are.
 - **One field.** Rails, sidebar, chat stage and page bodies are one surface
   (`--mg-surface`), as on classic; cards take the raised step. No shadows and
   no blur, popovers that rename their slot included.

@@ -159,6 +159,22 @@
   color: var(--mg-text-3) !important;
 }
 
+/* The running step at full strength. While a reply works, its finished tool
+   rows and the one still running were drawn alike (the third text step), so
+   the eye had to find the spinner to see where the work is. The running row
+   now reads at the first step and its spinner at the second; finished rows
+   stay at the third, the dimmest step text may take, and a failed or
+   recovered row keeps Hermes' own ink (35-controls.css). Keyed to the
+   spinner Hermes puts in the glyph slot only while a call runs (role=status,
+   locale-free), so a turn opened mid-run is drawn the same as one watched
+   from its start, and a settled turn is untouched. :has() is tried on tool
+   rows only. */
+[data-role="assistant"] [data-tool-row]:has([data-slot="tool-glyph"] > [role="status"]) {
+  --conversation-scaffold-text: var(--mg-text);
+  --conversation-scaffold-meta: var(--mg-text);
+}
+[data-role="assistant"] [data-tool-row] [data-slot="tool-glyph"] > [role="status"] { color: var(--mg-text-2); }
+
 /* A run's header ("Ran 5 commands, used 3 tools"). Hermes fades every
    scaffold row to 0.67, which put this line at about 2.7:1 on the canvas;
    it is the name of what is under it, so it is drawn at full strength in

@@ -21,7 +21,7 @@ export const checks = [
   ['y4', 'Contrast: our text tokens on our surfaces, and text and icons as drawn'],
   ['y5', 'Reduced motion: nothing of ours animates'],
   ['y6', 'Motion off (data-mg-motion="off"): nothing of ours animates'],
-  ['y7', 'Grayscale: no colour on screen outside bot, model and service logos, in every state, at 1220x800 and 1600x1000'],
+  ['y7', 'Colour only where it means: none on screen outside bot, model and service logos and the soft palette (00-tokens.css), in every state, at 1220x800 and 1600x1000'],
   ['y8', 'Sidebar: the selected row reads strongest, an unread one next, the rest quiet; each readable'],
   ['y9', 'Meaning without colour: destructive, error, failed tool, diff, dangerous approval, toast kind, unread and invalid states each carry a glyph, weight, shape or text; focus is a gray cue at 3:1 at every Tab stop']
 ]
@@ -878,11 +878,16 @@ export async function run() {
   })
   // ── y7. Grayscale ────────────────────────────────────────────────────────
   // Chrome is grayscale; colour is allowed only in bot, model and service
-  // logos. Every state below is shot (at 1220x800 and at 1600x1000) and every
+  // logos, and in the soft palette Monograph paints meaning with (00-tokens.css:
+  // --mg-green, --mg-red, --mg-amber, --mg-blue, --mg-violet, and their tints).
+  // Every state below is shot (at 1220x800 and at 1600x1000) and every
   // pixel whose channels differ by more than GRAY_SLACK is colour. A pixel
-  // inside a marked logo box (LOGO_BOXES, plus 1 px) is allowed; any other
-  // fails the check, with the element under it and which of its colours has
-  // chroma. The shots double as the visual review set (item 5 of the brief).
+  // inside a marked logo box (LOGO_BOXES, plus 1 px) is allowed, and so is one
+  // inside an element (or its ::before/::after) whose own colour is a palette
+  // hue (the palette boxes, in sweep); any other fails the check, with the element under it
+  // and which of its colours has chroma. A second self-test plants a palette
+  // square that must pass. The shots double as the visual review set (item 5
+  // of the brief).
   await checkIf('y7', async (entry, must) => {
     const { PNG } = createRequire(path.join(HERMES_REPO, 'package.json'))('pngjs')
     const GRAY_SLACK = 12
@@ -936,6 +941,42 @@ export async function run() {
         scale: devicePixelRatio,
         size: `${innerWidth}x${innerHeight}`
       }), LOGO_BOXES)
+      // Elements painted in the palette: the hue of each token, resolved
+      // through a canvas, matched by RGB (a tint is the same RGB at 14% alpha).
+      logos.boxes.push(...await page.evaluate(() => {
+        const canvas = document.createElement('canvas')
+        const ctx = canvas.getContext('2d', { willReadFrequently: true })
+        const rgb = colour => {
+          ctx.clearRect(0, 0, 1, 1)
+          ctx.fillStyle = '#000'
+          ctx.fillStyle = colour
+          ctx.fillRect(0, 0, 1, 1)
+          const [r, g, b, a] = ctx.getImageData(0, 0, 1, 1).data
+          return a > 0 ? [r, g, b] : null
+        }
+        // A translucent colour drawn over black reads darker; compare the
+        // colour itself (the canvas keeps a colour's RGB when alpha is 1, so
+        // the alpha is dropped first).
+        const opaque = colour => colour.replace(/\s*\/\s*[\d.]+%?\s*\)$/, ')').replace(/^rgba\(([^,]+),([^,]+),([^,]+),[^)]+\)$/, 'rgb($1,$2,$3)')
+        const root = getComputedStyle(document.documentElement)
+        const palette = ['--mg-green', '--mg-red', '--mg-amber', '--mg-blue', '--mg-violet']
+          .map(name => root.getPropertyValue(name).trim()).filter(Boolean).map(rgb).filter(Boolean)
+        const isPalette = colour => {
+          const c = colour && colour !== 'none' && rgb(opaque(colour))
+          return !!c && palette.some(p => Math.abs(p[0] - c[0]) <= 3 && Math.abs(p[1] - c[1]) <= 3 && Math.abs(p[2] - c[2]) <= 3)
+        }
+        const boxes = []
+        for (const node of document.querySelectorAll('body *')) {
+          const r = node.getBoundingClientRect()
+          if (r.width < 1 || r.height < 1 || r.bottom < 0 || r.top > innerHeight) continue
+          const hit = [null, '::before', '::after'].some(pseudo => {
+            const s = getComputedStyle(node, pseudo)
+            return ['color', 'backgroundColor', 'borderTopColor', 'borderLeftColor', 'fill', 'stroke'].some(prop => isPalette(s[prop]))
+          })
+          if (hit) boxes.push({ x: r.x - 1, y: r.y - 1, w: r.width + 2, h: r.height + 2 })
+        }
+        return boxes
+      }))
       const buffer = await page.screenshot({ animations: 'disabled', caret: 'hide' })
       const file = path.join(EVIDENCE, 'shots', `y7-${name}.png`)
 
@@ -1121,6 +1162,23 @@ export async function run() {
     sweeps.pop()
     entry.evidence.plantedCaught = planted.pixels >= 30 ? `${planted.pixels} px: ${planted.places[0]}` : null
     must(planted.pixels >= 30, `self-test: a planted 6x6 blue square gave ${planted.pixels} coloured pixel(s)`)
+
+    // Self-test: the same square in the palette's green (a tint, as a diff
+    // row's) and its ink must pass, so the palette is told from a stray hue.
+    await page.evaluate(() => {
+      const node = document.createElement('div')
+
+      node.id = 'mg-rig-palette'
+      Object.assign(node.style, { background: 'var(--mg-green-fill)', border: '2px solid var(--mg-green)', height: '6px', left: '600px', position: 'fixed', top: '400px', width: '6px', zIndex: 99999 })
+      document.body.appendChild(node)
+    })
+
+    const plantedPalette = await sweep('planted-palette')
+
+    await page.evaluate(() => document.getElementById('mg-rig-palette')?.remove())
+    sweeps.pop()
+    entry.evidence.plantedPaletteFlagged = plantedPalette.pixels
+    must(plantedPalette.pixels === 0, `self-test: a planted palette square (--mg-green) was flagged as stray colour: ${plantedPalette.pixels} px, ${plantedPalette.places[0] ?? ''}`)
 
     // Content the states need: a code block and a table, a tool call that
     // fails (an error), a diff, and the approval card.
