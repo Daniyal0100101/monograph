@@ -1,5 +1,9 @@
 # Monograph
 
+> This is Daniyal's fork of [machina-exm/monograph](https://github.com/machina-exm/monograph),
+> maintained separately to track Hermes Agent v1.0 and later. The original
+> project's MIT licence and credit are kept; its changes are merged in by hand.
+
 Monograph is a flat, monochrome look for the Hermes desktop app. It ships as
 two files that Hermes already knows how to load:
 
@@ -28,7 +32,7 @@ grayscale chrome. Colour appears only in model and service logos.
 ### Install Monograph
 
 ```sh
-git clone https://github.com/machina-exm/monograph.git
+git clone https://github.com/Daniyal0100101/monograph.git
 cd monograph
 ./install.sh --full
 ```
