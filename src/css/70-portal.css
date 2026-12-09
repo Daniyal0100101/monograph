@@ -1,0 +1,163 @@
+/* The Portal shell (Hermes 1.0's "Redesigned interface", <html data-shell="portal">).
+   Portal paints itself from named roles (apps/desktop/src/app/redesign/tokens/: color.css,
+   shape.css, sidebar.css). Monograph seeds those roles from its own tokens rather than restyling
+   each element, so a Portal element Hermes adds later still comes out monochrome without a rule
+   here. Everything in this file is scoped to the Portal shell; the classic shell never reads it.
+
+   !important, as in 00-tokens.css: Hermes sets these roles in several variant blocks
+   (dark, light, [data-custom-skin], density) at up to three attributes of specificity, and the
+   seed has to hold whichever of them is active.
+
+   Agent orbs keep their colour (--portal-orb-mask-*): an orb is an agent's face, and Monograph
+   keeps colour for identity marks (bots, model and service logos). */
+:root[data-shell='portal'] {
+  /* Brand: white is the only accent. The brand fill is the primary action (white, dark ink);
+     brand ink (focus rings, small brand text, selection rims) is the first text step. */
+  --portal-raw-accent: var(--mg-primary) !important;
+  --portal-raw-accent-on: var(--mg-on-primary) !important;
+  --portal-raw-accent-ink-dark: var(--mg-text) !important;
+  --portal-raw-accent-ink-light: var(--mg-text) !important;
+  --portal-surface-brand: var(--mg-primary) !important;
+  --portal-surface-brand-hover: var(--mg-primary-hover) !important;
+  --portal-text-on-brand: var(--mg-on-primary) !important;
+  --portal-text-brand: var(--mg-text) !important;
+  /* Selected destinations, segments, scope chips and the DEFAULT / RUNNING chips: a lightness
+     step, not a white wash. */
+  --portal-surface-brand-selected: var(--mg-press) !important;
+  --portal-surface-brand-card: var(--mg-active) !important;
+  --portal-surface-tint: transparent !important;
+  --portal-hud-ink-user: var(--mg-text-2) !important;
+
+  /* Status: told by shape, weight or a glyph, never hue (35-controls.css says the same for
+     classic). Each ink is a step of the text scale, so Portal's contrast floors still hold. */
+  --portal-status-online: var(--mg-text-2) !important;
+  --portal-status-pending: var(--mg-text-2) !important;
+  --portal-status-attention: var(--mg-text) !important;
+  --portal-status-error-ink: var(--mg-text) !important;
+  --portal-spectrum-red: var(--mg-text) !important;
+  --portal-spectrum-yellow: var(--mg-text-2) !important;
+  --portal-badge-ok-fill: var(--mg-raised-2) !important;
+  --portal-badge-ok-ink: var(--mg-text) !important;
+  --portal-badge-warn-fill: var(--mg-raised-2) !important;
+  --portal-badge-warn-ink: var(--mg-text) !important;
+  --portal-badge-neutral-fill: var(--mg-raised) !important;
+  --portal-badge-neutral-ink: var(--mg-text-2) !important;
+  --portal-badge-error-fill: var(--mg-primary) !important;
+  --portal-badge-error-ink: var(--mg-on-primary) !important;
+  --portal-badge-online-fill: var(--mg-active) !important;
+  --portal-badge-pending-fill: var(--mg-active) !important;
+  --msg-chip-good-fill: var(--mg-raised-2) !important;
+  --msg-chip-good-ink: var(--mg-text) !important;
+  --msg-chip-warn-fill: var(--mg-raised-2) !important;
+  --msg-chip-warn-ink: var(--mg-text) !important;
+  --msg-chip-attention-fill: var(--mg-raised-2) !important;
+  --msg-chip-attention-ink: var(--mg-text) !important;
+  --msg-chip-danger-fill: var(--mg-primary) !important;
+  --msg-chip-danger-ink: var(--mg-on-primary) !important;
+  --msg-chip-neutral-fill: var(--mg-raised) !important;
+  --msg-chip-neutral-ink: var(--mg-text-2) !important;
+  --msg-chip-brand-fill: var(--mg-primary) !important;
+  --msg-chip-brand-ink: var(--mg-on-primary) !important;
+  /* Pull-request states: merged the strongest step, open the next, closed and draft quiet. */
+  --portal-pr-merged-ink: var(--mg-text) !important;
+  --portal-pr-open-ink: var(--mg-text-2) !important;
+  --portal-pr-closed-ink: var(--mg-text-3) !important;
+  --portal-pr-draft-ink: var(--mg-text-3) !important;
+
+  /* Danger, as classic draws it (35-controls.css, 50-menus.css): the confirm of a destructive
+     dialog is the primary slab; every other destructive mark is a bordered control in the text
+     colour. */
+  --portal-surface-danger-solid: var(--mg-primary) !important;
+  --portal-text-on-danger: var(--mg-on-primary) !important;
+  --portal-surface-danger: transparent !important;
+  --portal-surface-danger-hover: var(--mg-hover) !important;
+  --portal-surface-danger-pressed: var(--mg-press) !important;
+  --portal-stroke-danger: var(--mg-hairline-bold) !important;
+  --portal-text-danger: var(--mg-text) !important;
+
+  /* Sidebar: the agent card's rule and the count chip. */
+  --portal-sidebar-agent-rule: var(--mg-hairline) !important;
+  --portal-sidebar-agent-rule-open: var(--mg-hairline-strong) !important;
+  --portal-sidebar-count-fill: var(--mg-raised-2) !important;
+  /* The usage-stats offer's lattice art, held to grayscale. */
+  --portal-sidebar-offer-art-filter: grayscale(1) !important;
+
+  /* One flat opaque field (10-shell.css): window canvas, rails, sidebar, chat stage and page bodies
+     are the same surface, and zones meet at a hairline. Portal draws them from the skin's
+     background seed (#0c0c0d) where classic uses --mg-surface, so without this the stage sat a
+     step darker than the rails and the composer's backing band (40-composer.css) showed as a strip. */
+  --portal-surface-canvas: var(--mg-surface) !important;
+  --portal-surface-stage: var(--mg-surface) !important;
+  --portal-surface-stage-veil: var(--mg-surface) !important;
+  --portal-surface-stage-veil-conversation: var(--mg-surface) !important;
+  --portal-page-background: var(--mg-surface) !important;
+  --portal-sidebar-background: var(--mg-surface) !important;
+  --portal-page-sidebar-background: var(--mg-surface) !important;
+  --portal-sidebar-panel-background: var(--mg-surface) !important;
+  /* Cards on the field take the raised step, as classic's cards do (32-cards.css). */
+  --portal-surface-card: var(--mg-raised) !important;
+  --portal-settings-card: var(--mg-raised) !important;
+  --portal-surface-collection: var(--mg-raised) !important;
+  --portal-welcome-card: var(--mg-raised) !important;
+  --portal-stroke-hairline: var(--mg-hairline) !important;
+  --portal-stroke-divider: var(--mg-hairline) !important;
+  --portal-stroke-edge: var(--mg-hairline) !important;
+  --portal-stroke-floating: var(--mg-hairline-strong) !important;
+
+  /* Depth comes from lightness steps and hairlines, never from shadows. */
+  --portal-shadow-floating: none !important;
+  --portal-shadow-workspace: none !important;
+  --portal-shadow-workspace-highlight: none !important;
+  --portal-shadow-settings-link: none !important;
+  --portal-sidebar-agent-shadow: none !important;
+  --portal-sidebar-offer-shadow: none !important;
+}
+
+/* Popovers that rename their slot escape 50-menus.css, which finds floating surfaces by
+   [data-slot="popover-content"]: the rail's notification tray and the preview pane's menus. They
+   take the same opaque raised step with a hairline edge. */
+:root[data-shell='portal'] :is([data-slot="notification-tray"], [data-slot="preview-vault-menu"], [data-slot="preview-browser-more"]) {
+  border-radius: var(--mg-r-card) !important;
+  background: var(--mg-raised) !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  border: 1px solid var(--mg-hairline-strong) !important;
+  box-shadow: none !important;
+}
+/* Home (62-home.css) is what an empty chat shows, as on classic, where Hermes' own intro is hidden
+   for it (40-composer.css, aui_intro). Portal's new chat puts its LandingGreeting (Welcome back, or
+   the check-in card) in the same place above the box, so both drew at once and the check-in pushed
+   the box off the screen. While home shows, the greeting goes; the check-in stays reachable from
+   the notification tray. */
+:root[data-shell='portal'] [data-slot="composer-dock"][data-mg-home-dock] .discovery-landing-greeting {
+  display: none !important;
+}
+/* An empty chat's box comes to the middle (40-composer.css, 62-home.css). Classic does that from
+   the bottom (bottom: 50%, translateY(50%)); Portal places its landing box from the top
+   (stage.css: top, and translate: -50% -50%), so the two together pinned both edges and squeezed
+   the dock to a sliver, and home's lists, which hang from the dock's bottom, landed on the box.
+   Here the box is centred the way Portal centres it, at every stage height, as classic does.
+   The first selector matches 40-composer.css's (0,6,0) and comes later; the second outranks
+   62-home.css. */
+:root[data-shell='portal'][data-mg-empty-chat][data-mg-empty-chat] [data-slot="composer-dock"]:not([data-popped-out]),
+:root[data-shell='portal'] [data-slot="composer-dock"][data-mg-home-dock]:not([data-popped-out]) {
+  top: calc(50% - 0.9375rem) !important;
+  bottom: auto !important;
+  transform: none !important;
+  translate: -50% -50% !important;
+  padding-block: 0 !important;
+}
+
+/* Monograph's approval chip beside "+" (plugin.js, ApprovalChip) stood in for the classic status
+   bar, which Monograph hides. Portal shows its own bar with the same control (approval-mode), and
+   its System popover carries it when the bar is closed, so here the chip would be a second copy. */
+:root[data-shell='portal'] button.mg-chip {
+  display: none !important;
+}
+
+/* A tooltip keeps its own look; only the blur goes. */
+:root[data-shell='portal'] [data-slot="tip-bubble"] {
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+  box-shadow: none !important;
+}
