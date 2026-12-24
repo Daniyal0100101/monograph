@@ -103,3 +103,30 @@ button:is(:hover, [aria-expanded="true"]) > span > [data-mg-svc-head] > span:not
 [data-mg-svc-head][data-mg-failed]::after {
   content: "\ea87"; flex: none; font: normal 12px/1 codicon; color: var(--mg-text-2);
 }
+
+/* ── Hermes' own brand chips and link states (Hermes 1.1), both shells ──
+   A chip draws a brand's glyph on a 16% tint of the same colour, set inline (AvatarChip;
+   callers change its size and radius, so the tint is what identifies it). The logo keeps its colour
+   (identity); the tile behind it is a surface, and surfaces take no hue. */
+span.inline-grid.place-items-center[style*="background-color: color-mix"] { background-color: var(--mg-press) !important; }
+/* Sentry's near-black purple cannot be read on a dark tile. */
+span.inline-grid.place-items-center[style*="color: rgb(54, 45, 89)"] { color: var(--mg-text) !important; }
+/* Pull-request and issue links in a reply: the state is a step of the text scale, as Portal's
+   pull-request roles are (70-portal.css). Work in progress is not something that needs you, so an
+   issue under way does not take amber. */
+:root :is(.github-pr-link, .github-pr-card)[class] {
+  --gh-pr-merged: var(--mg-text);
+  --gh-pr-open: var(--mg-text-2);
+  --gh-pr-closed: var(--mg-text-3);
+  --gh-pr-shadow: none;
+}
+/* The card's +N and -N are a diff, and diffs keep their colour. */
+:root .github-pr-card .github-pr-card-add[class] { color: var(--mg-green) !important; }
+:root .github-pr-card .github-pr-card-del[class] { color: var(--mg-red) !important; }
+:root:root :is(.linear-issue-link, .linear-issue-card)[class] {
+  --lin-completed: var(--mg-text);
+  --lin-started: var(--mg-text-2);
+  --lin-triage: var(--mg-text-2);
+  --lin-canceled: var(--mg-text-3);
+  --lin-shadow: none;
+}
