@@ -20,7 +20,8 @@ rig/webapp/setup.sh          # sandbox, mock model on :9232, playwright-core, th
 
 ```sh
 node rig/webapp/shot.mjs <label> [width] [height]   # screenshot + facts + audit → $SB/shots/<label>.*
-node rig/webapp/tour.mjs <prefix>                    # every rail destination, model picker, palette
+node rig/webapp/tour.mjs <prefix>                    # every rail destination, every Settings page, model picker, palette
+node rig/webapp/tokens.mjs [portal|classic]          # custom properties that still resolve to a hue
 python3 -I rig/webapp/field.py $SB/shots/<label>.png # the window's field colour at fixed points
 ```
 
@@ -41,6 +42,11 @@ colour, as do model and service logos. Colour in Monograph's soft palette (`00-t
 listed under `palette`, so `colour` stays the count of stray hues. The audit reads computed
 colours, not filters: a hue grayed by a `filter` still counts as painted (`states.mjs` checks
 the filter where it matters).
+
+`tour.mjs` also runs `contrast.js`, which lists text under 4.5:1 on the ground it is drawn on.
+`tokens.mjs` reads the live page's custom properties, so it finds stray colour in states the tour
+never reaches. After a Hermes update, compare its output with the previous one. The raw palette
+(`--portal-raw-*`) and the agent orbs are expected there.
 
 ## Live states
 

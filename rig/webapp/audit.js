@@ -28,7 +28,9 @@
     const cls = (e.className && typeof e.className === 'string') ? e.className.split(/\s+/).slice(0, 3).join('.') : ''
     return `${e.tagName.toLowerCase()}${e.dataset.slot ? `[slot=${e.dataset.slot}]` : ''}${cls ? '.' + cls : ''} in ${slot || '-'}`.slice(0, 140)
   }
-  const allowed = e => !!e.closest('[data-mg-service],[data-mg-logo],[data-mg-model],[data-model-icon],.mg-logo,[data-bloub]')
+  const allowed = e => !!e.closest('[data-mg-service],[data-mg-logo],[data-mg-model],[data-model-icon],.mg-logo,[data-bloub],.discovery-theme-swatch')
+  // Hermes' brand chip: the glyph is a logo and keeps its colour; the tile behind it may not.
+  const chip = e => e.closest('span.inline-grid.place-items-center[style*="background-color: color-mix"]')
   const inPalette = c => { const p = parse(c); return !!p && palette.some(q => Math.abs(q[0] - p[0]) < 0.013 && Math.abs(q[1] - p[1]) < 0.013 && Math.abs(q[2] - p[2]) < 0.013) }
   const issues = { colour: [], palette: [], gradient: [], shadow: [], blur: [], orb: [] }
   const seen = new Set()
@@ -44,6 +46,7 @@
       if (w !== undefined && parseFloat(w) === 0) continue
       if (kind === 'text' && !e.childNodes.length) continue
       if ((kind === 'fill' || kind === 'stroke') && !(e instanceof SVGElement)) continue
+      if (kind !== 'bg' && chip(e)) continue
       const v = sat(c)
       if (v > 0.12) { const k = `${kind}|${c}|${desc(e)}`; if (!seen.has(k)) { seen.add(k); issues[inPalette(c) ? 'palette' : 'colour'].push({ kind, c, v: +v.toFixed(2), at: desc(e), x: Math.round(r.x), y: Math.round(r.y) }) } }
     }

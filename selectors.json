@@ -1,6 +1,8 @@
 {
   "//": "own = hooks our own code creates, not Hermes (attribute names or full keys as the doctor prints them). Anything starting mg-, mf-, bb- or monograph is ours without an entry. overrides = hooks Hermes builds at runtime, mapped to the source string that proves they still exist. Sorted, one entry per line: add with  node scripts/doctor.mjs --own '<hook>'.",
   "own": [
+    "[data-bloub]",
+    "[data-model-icon]",
     "[data-slot=\"context-ring\"]",
     "data-bloub-wrap",
     "data-done",
@@ -21,6 +23,8 @@
     "[style*=\"#f47067\"]": "github-dark-dimmed",
     "[style*=\"#f69d50\"]": "github-dark-dimmed",
     "[style*=\"0 0 1.75rem\"]": "MINIMIZED_TRACK = '1.75rem'",
+    "[style*=\"background-color: color-mix\"]": "backgroundColor: `color-mix(in srgb, ${brand.color} 16%",
+    "[style*=\"color: rgb(54, 45, 89)\"]": "#362D59",
     "[style*=\"rgb(10, 48, 105)\"]": "github-dark-dimmed",
     "[style*=\"rgb(108, 182, 255)\"]": "github-dark-dimmed",
     "[style*=\"rgb(110, 119, 129)\"]": "github-dark-dimmed",

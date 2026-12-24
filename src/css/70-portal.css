@@ -113,6 +113,66 @@
   --portal-shadow-settings-link: none !important;
   --portal-sidebar-agent-shadow: none !important;
   --portal-sidebar-offer-shadow: none !important;
+
+  /* Hermes 1.1. The open chat is a quiet fill, not a rimmed slate pill (its shadow list holds the
+     rim, a highlight and a drop), and the agent cards step up in lightness where Hermes steps up in
+     cobalt: idle, a chat of its open, its own bot chat open. The fills are image layers there, so
+     each is wrapped as a gradient. */
+  --portal-sidebar-row-selected: var(--mg-press) !important;
+  --portal-sidebar-row-selected-rule: transparent !important;
+  --portal-sidebar-row-selected-shadow: none !important;
+  --portal-sidebar-agent-fill: linear-gradient(var(--mg-raised), var(--mg-raised)) !important;
+  --portal-sidebar-agent-fill-open: linear-gradient(var(--mg-raised-2), var(--mg-raised-2)) !important;
+  --portal-sidebar-agent-fill-bot: linear-gradient(var(--mg-raised-2), var(--mg-raised-2)) !important;
+  --portal-sidebar-agent-rule-bot: var(--mg-hairline-bold) !important;
+  /* Notification tiles: unread is the brighter glyph on the stronger fill, not a violet one. */
+  --portal-tray-unread-icon: var(--mg-text) !important;
+  --portal-tray-unread-bg: var(--mg-press) !important;
+  --portal-tray-read-icon: var(--mg-text-3) !important;
+  --portal-tray-read-bg: var(--mg-hover) !important;
+  /* Settings thumbnails and the loading screen's subtitle were navy. */
+  --portal-thumb-canvas: var(--mg-canvas) !important;
+  --portal-loading-subtitle: var(--mg-text-2) !important;
+  /* Portal sets real text in its faintest step (sidebar titles, section labels, dates), and
+     --mg-text-4 is 3.7:1 on the canvas. Here the fourth step reads as the third. */
+  --ui-text-quaternary: var(--mg-text-3) !important;
+  --portal-text-quaternary: var(--mg-text-3) !important;
+}
+/* Hermes fades muted text by a further 15-50% in places. On this scale that drops it under 4.5:1. */
+:root[data-shell='portal'] :is(
+  [class~='text-muted-foreground/50'], [class~='text-muted-foreground/55'], [class~='text-muted-foreground/60'],
+  [class~='text-muted-foreground/65'], [class~='text-muted-foreground/70'], [class~='text-muted-foreground/75'],
+  [class~='text-muted-foreground/80'], [class~='text-muted-foreground/85']):not(:hover, :focus-visible) {
+  color: var(--mg-text-3) !important;
+}
+
+/* Hues Hermes 1.1 takes straight from its raw palette, past the roles above. The raw palette itself is
+   left alone: the agent orbs are drawn from it. */
+:root[data-shell='portal'] :is(.portal-overview-status-dot[data-status='ready'], .portal-overview-screen-dot[data-status='live']) {
+  background: var(--mg-text-2) !important;
+}
+/* The danger slab is white here, so a disconnected channel's dot read as "on"; it takes the red its
+   label already has. */
+:root[data-shell='portal'] .agent-channel-status[data-tone='disconnected']::before {
+  background: var(--mg-red) !important;
+}
+:root[data-shell='portal'] .portal-voice-avatar::before {
+  background: radial-gradient(circle, var(--mg-hairline-bold), transparent 68%) !important;
+}
+:root[data-shell='portal'] .appearance-thumb-mode[data-mode='dark'] {
+  --thumb-mode-canvas: var(--mg-canvas) !important;
+}
+/* HUD mode's band: --mg-canvas as channels, which is the form it is mixed from. */
+:root[data-shell='portal'] [data-hud-shell] {
+  --hud-sheet: 12 12 13 !important;
+}
+/* Page artwork stays, without its tint. */
+:root[data-shell='portal'] .portal-page-hero {
+  filter: grayscale(1) !important;
+}
+/* The notification tray is a flat raised step: no grain, no wing behind the list. */
+:root[data-shell='portal'] :is(.discovery-tray-grain, .discovery-tray-wing) {
+  display: none !important;
 }
 
 /* Popovers that rename their slot escape 50-menus.css, which finds floating surfaces by
