@@ -1,27 +1,12 @@
 {
   "hermes": {
-    "commit": "2e0157dd93",
-    "date": "2026-12-08"
+    "commit": "4f19896848",
+    "date": "2026-12-24"
   },
   "sources": {
     "css": 22,
     "js": 8
   },
-  "hooks": 284,
-  "missing": [
-    {
-      "hook": "[data-bloub]",
-      "searched": "data-bloub",
-      "usedIn": [
-        "src/css/addons/bots.css"
-      ]
-    },
-    {
-      "hook": "[data-model-icon]",
-      "searched": "data-model-icon",
-      "usedIn": [
-        "src/css/addons/owner-rows.css"
-      ]
-    }
-  ]
+  "hooks": 315,
+  "missing": []
 }

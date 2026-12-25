@@ -381,7 +381,68 @@ function homeFullWhen(seconds) {
   return new Date(ms).toLocaleString(undefined, { dateStyle: 'medium', timeStyle: 'short' })
 }
 
-const homeModelName = model => String(model || '').split('/').filter(Boolean).pop() || ''
+// The name Hermes shows for a model id (displayModelName in its
+// lib/model-status-label.ts): "claude-opus-5-5[1m]" is "Opus 5.5 1M". That
+// function is not in the plugin SDK; test/home-model-name.test.mjs holds what it
+// answers for the ids that matter. The row's tooltip keeps the full id.
+const HOME_MODEL_TAG = /-(fast|flash|thinking|preview|latest)$/i
+const HOME_MODEL_QUANT = /-(?:UD-)?(I?Q\d|B?F16)(?:_[A-Z0-9]+)*$/i
+const HOME_MODEL_CASE = { ai: 'AI', bge: 'BGE', deepseek: 'DeepSeek', ernie: 'ERNIE', glm: 'GLM', gpt: 'GPT', mimo: 'MiMo', minimax: 'MiniMax', openai: 'OpenAI', vl: 'VL' }
+
+function homeModelName(model) {
+  let base = String(model || '').trim().split('/').filter(Boolean).pop() || ''
+  const tags = []
+  const window = /\[(\d+[mk])\]$/i.exec(base)
+
+  if (window) {
+    base = base.slice(0, window.index)
+  }
+
+  const quant = HOME_MODEL_QUANT.exec(base)
+
+  if (quant) {
+    base = base.slice(0, quant.index).replace(/-(?:instruct|chat)(?:-\d{4})?$/i, '')
+  }
+
+  const variant = HOME_MODEL_TAG.exec(base)
+
+  if (variant) {
+    base = base.slice(0, variant.index)
+    tags.push(variant[1][0].toUpperCase() + variant[1].slice(1).toLowerCase())
+  }
+
+  if (quant) {
+    tags.push(quant[1].toUpperCase())
+  }
+
+  if (window) {
+    tags.push(window[1].toUpperCase())
+  }
+
+  base = base.replace(/-\d{8}$/, '')
+
+  // gpt-6.1-sol keeps its hyphens, as Hermes writes it.
+  if (/^gpt-/i.test(base)) {
+    return [base.replace(/^gpt-/i, 'GPT-'), ...tags].join(' ')
+  }
+
+  if (/^claude-/i.test(base)) {
+    base = base.replace(/^claude-/i, '').replace(/(\d)-(?=\d)/g, '$1.')
+  }
+
+  const words = base
+    .split('-')
+    .filter(Boolean)
+    .map(word => {
+      if (/^a?\d+(\.\d+)?b$/i.test(word)) {
+        return word.toUpperCase()
+      }
+
+      return HOME_MODEL_CASE[word.toLowerCase()] ?? (word[0].toUpperCase() + word.slice(1)).replace(/:[a-z]/g, part => part.toUpperCase())
+    })
+
+  return [...words, ...tags].join(' ')
+}
 
 // ── Where the composer is ──
 const homeDraftRoute = () => /^#?\/?(\?.*)?$/.test(window.location.hash)
@@ -774,6 +835,7 @@ function HomeRow({ index, pinned, row }) {
           model
             ? jsxs('span', {
                 className: 'mg-home-model',
+                title: row.model,
                 children: [logo ? jsx('span', { 'aria-hidden': true, className: 'mg-logo', 'data-logo': logo }) : null, jsx('span', { children: model })]
               })
             : null,
@@ -799,6 +861,20 @@ function HomeSection({ children, label, start }) {
     className: 'mg-home-section',
     children: [jsx('h2', { className: 'mg-home-label', style: homeStep(start), children: label }), children]
   })
+}
+
+// Marks the lists while some of them is below the fold (62-home.css fades the
+// last rows then); at the end of the scroll the mark goes.
+function homeEdge(body) {
+  const more = body.scrollHeight - body.clientHeight - body.scrollTop > 4
+
+  if (more !== 'mgMore' in body.dataset) {
+    if (more) {
+      body.dataset.mgMore = ''
+    } else {
+      delete body.dataset.mgMore
+    }
+  }
 }
 
 function HomeBody({ address }) {
@@ -830,6 +906,8 @@ function HomeBody({ address }) {
       if (body.style.maxHeight !== value) {
         body.style.maxHeight = value
       }
+
+      homeEdge(body)
     }
     const schedule = () => {
       if (!frame) {
@@ -840,16 +918,27 @@ function HomeBody({ address }) {
 
     sizes.observe(dock)
     sizes.observe(surface)
+    const scrolled = () => homeEdge(body)
+
+    body.addEventListener('scroll', scrolled, { passive: true })
     fit()
 
     return () => {
       sizes.disconnect()
+      body.removeEventListener('scroll', scrolled)
 
       if (frame) {
         window.cancelAnimationFrame(frame)
       }
     }
   }, [])
+
+  // Rows that came or went change what is below the fold, not the body's size.
+  useEffect(() => {
+    if (bodyRef.current) {
+      homeEdge(bodyRef.current)
+    }
+  })
 
   // Every arrival reads the list again; rows already known stay on screen.
   useEffect(() => {

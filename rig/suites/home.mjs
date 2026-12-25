@@ -518,7 +518,7 @@ async function runAll() {
     must(seeded.status === 0, `seeding failed: ${seeded.stderr}`)
     must(seen.recent.length === 12, `${seen.recent.length} recent rows, expected 12`)
     must(JSON.stringify(seen.recent.map(r => r.title)) === JSON.stringify(expected), 'recent rows are not in last-active order')
-    must(seen.recent[0]?.model.includes('claude-sonnet-4'), `first row model is ${JSON.stringify(seen.recent[0]?.model)}`)
+    must(seen.recent[0]?.model.includes('Sonnet 4'), `first row model is ${JSON.stringify(seen.recent[0]?.model)}`)
     must(seen.recent[0]?.when === '2m', `first row time is ${JSON.stringify(seen.recent[0]?.when)}`)
     entry.evidence.visibleRecent = seen.visibleRecent
     must(seen.visibleRecent >= 3, `only ${seen.visibleRecent} recent rows can be seen`)

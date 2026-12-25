@@ -204,6 +204,47 @@
   > [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label][aria-checked="true"])::before { text-shadow: 0 0 10px rgba(255, 255, 255, 0.7); }
   &:has(> [data-slot="dropdown-menu-item"] [data-slot="switch"][aria-label][aria-checked="true"]) > [data-slot="dropdown-menu-radio-group"] > [aria-checked="true"]::before { animation-duration: var(--mg-dur-2), 0.45s; }
 }
+/* ── Portal: the menu names its model ──
+   Hermes 1.1 puts a caption in this menu in the Portal shell, "Effort · Opus 5.5"
+   ([data-slot="reasoning-menu-context"]; it renamed the label's slot, so the rule
+   above that hides labels misses it). It took a line of its own under the corner
+   buttons, with the bolt drawn over its first word. Here the head reads as a title
+   and its caption, both from the left: the level, then what it is set for. The
+   buttons sit together at the right, Thinking last, and --end is the room they
+   take. The inert bolt goes: with the title on the left no corner has to keep its
+   shape, and a control that cannot be pressed says nothing. */
+[data-slot="dropdown-menu-content"][data-slot].w-52.p-0:has(> [data-slot="dropdown-menu-radio-group"]):has(> [data-slot="reasoning-menu-context"]) {
+  --head: 50px;
+  --think: 32px;
+  --end: 36px;
+
+  &:has(> [data-slot="dropdown-menu-item"] ~ [data-slot="dropdown-menu-item"]) { --end: 68px; }
+  &:has(> [data-slot="dropdown-menu-item"] ~ [data-slot="dropdown-menu-item"] ~ [data-slot="dropdown-menu-item"]) { --end: 100px; }
+  &:has(> [data-slot="dropdown-menu-item"] ~ [data-slot="dropdown-menu-item"] ~ [data-slot="dropdown-menu-item"] ~ [data-slot="dropdown-menu-item"]) { --end: 132px; }
+  /* A model that always thinks has no Thinking switch */
+  &:not(:has(> [data-slot="dropdown-menu-item"] [data-slot="switch"]:not([aria-label]))) { --think: 0px; }
+
+  > [data-slot="reasoning-menu-context"] {
+    position: absolute; z-index: 1; top: 34px; left: 12px; right: calc(12px + var(--end));
+    padding: 0 !important;
+    font-size: var(--mg-fs-meta) !important; font-weight: 400 !important; line-height: 16px;
+    color: var(--mg-text-3) !important;
+    pointer-events: none;
+  }
+  > [data-slot="dropdown-menu-radio-group"]:not(:has(> [aria-checked="true"]))::after { height: 22px; line-height: 22px; text-align: left; }
+  > [data-slot="dropdown-menu-radio-group"] > [role="menuitemradio"][aria-checked="true"] {
+    padding: 0 var(--end) 0 0 !important;
+    line-height: 22px; text-align: left;
+    /* A clamped level reads "Ultra (sends Max on this route)": cut it before the
+       buttons, but let the handle's halo out of the box. */
+    overflow: clip; overflow-clip-margin: 28px;
+  }
+
+  > [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label]) { left: auto; right: calc(12px + var(--think)); }
+  > [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label]) ~ [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label]) { left: auto; right: calc(44px + var(--think)); }
+  > [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label]) ~ [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label]) ~ [data-slot="dropdown-menu-item"]:has([data-slot="switch"][aria-label]) { left: auto; right: calc(76px + var(--think)); }
+  &:not(:has(> [data-slot="dropdown-menu-item"] [data-slot="switch"][aria-label]))::before { content: none; }
+}
 /* Every layer travels a whole number of its own tiles, so the loop has no
    seam; near layers go twice as far as far ones. */
 @keyframes mg-hyperspace {

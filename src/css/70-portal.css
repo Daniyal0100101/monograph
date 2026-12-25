@@ -209,6 +209,22 @@
   translate: -50% -50% !important;
   padding-block: 0 !important;
 }
+/* Home's lists hang below the box, so a box at the middle left them the lower half of the stage and
+   the space over the greeting empty: at 660px of window the third pinned row was the last one in
+   view. Home sits higher, never so high that the greeting leaves the stage. */
+:root[data-shell='portal'][data-shell] [data-slot="composer-dock"][data-mg-home-dock][data-mg-home-dock]:not([data-popped-out]) {
+  top: max(8.5rem, 38%) !important;
+}
+
+/* The rail's wordmark: Hermes sets it at 20px in a condensed display face, in a slot that fits that
+   face only. Where the face falls back to the system's (Segoe UI on Windows) it was cut to
+   "Hermes Ag…". It takes the app's own type, at a size that fits the slot in any of them. */
+:root[data-shell='portal'] .portal-nav-brand {
+  font-family: var(--mg-font) !important;
+  font-size: 13px !important;
+  font-weight: 600 !important;
+  letter-spacing: -0.01em !important;
+}
 
 /* Monograph's approval chip beside "+" (plugin.js, ApprovalChip) stood in for the classic status
    bar, which Monograph hides. Portal shows its own bar with the same control (approval-mode), and

@@ -53,7 +53,10 @@
   align-items: center !important;
   gap: 6px 4px !important;
 }
-[data-slot="composer-rich-input"] { padding: 2px 8px 2px 6px !important; }
+/* Classic only. Portal draws its resting line as a separate element placed on
+   the editor's own padding (portal-composer.css), so an inset of ours moved the
+   caret 4px into that line's first letter. */
+:root:not([data-shell="portal"]) [data-slot="composer-rich-input"] { padding: 2px 8px 2px 6px !important; }
 [data-slot="composer-rich-input"]:is(:empty, [data-empty])::before { color: var(--mg-text-3) !important; }
 
 /* Controls */
